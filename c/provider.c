@@ -7,8 +7,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 #include "shim.h"
 
-LEAN_EXPORT lean_obj_res lc_libctx_new(lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_libctx_new(void) {
   ERR_clear_error();
   lc_libctx *held = calloc(1, sizeof(lc_libctx));
   if (held == NULL) return lc_io_error("allocating the library context handle");
@@ -26,9 +25,7 @@ LEAN_EXPORT lean_obj_res lc_libctx_new(lean_obj_arg world) {
   return lean_io_result_mk_ok(wrapped);
 }
 
-LEAN_EXPORT lean_obj_res lc_provider_load(b_lean_obj_arg libctx, b_lean_obj_arg name,
-                                          lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_provider_load(b_lean_obj_arg libctx, b_lean_obj_arg name) {
   ERR_clear_error();
   lc_libctx *held = lc_libctx_opt(libctx);
   OSSL_PROVIDER *provider =

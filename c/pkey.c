@@ -39,9 +39,7 @@ static const char *lc_digest_name(b_lean_obj_arg digest) {
 }
 
 LEAN_EXPORT lean_obj_res lc_pkey_decode(b_lean_obj_arg der, uint8_t selection,
-                                        b_lean_obj_arg format, b_lean_obj_arg structure,
-                                        lean_obj_arg world) {
-  (void)world;
+                                        b_lean_obj_arg format, b_lean_obj_arg structure) {
   ERR_clear_error();
   EVP_PKEY *pkey = NULL;
   OSSL_DECODER_CTX *dctx = OSSL_DECODER_CTX_new_for_pkey(
@@ -65,9 +63,7 @@ LEAN_EXPORT lean_obj_res lc_pkey_decode(b_lean_obj_arg der, uint8_t selection,
 }
 
 LEAN_EXPORT lean_obj_res lc_pkey_encode(b_lean_obj_arg pkey, uint8_t selection,
-                                        b_lean_obj_arg format, b_lean_obj_arg structure,
-                                        lean_obj_arg world) {
-  (void)world;
+                                        b_lean_obj_arg format, b_lean_obj_arg structure) {
   ERR_clear_error();
   OSSL_ENCODER_CTX *ectx = OSSL_ENCODER_CTX_new_for_pkey(
       (EVP_PKEY *)lean_get_external_data(pkey), lc_selection(selection),
@@ -86,9 +82,7 @@ LEAN_EXPORT lean_obj_res lc_pkey_encode(b_lean_obj_arg pkey, uint8_t selection,
   return lean_io_result_mk_ok(result);
 }
 
-LEAN_EXPORT lean_obj_res lc_pkey_from_raw_public_key(b_lean_obj_arg algorithm, b_lean_obj_arg key,
-                                                     lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_pkey_from_raw_public_key(b_lean_obj_arg algorithm, b_lean_obj_arg key) {
   ERR_clear_error();
   EVP_PKEY *pkey = EVP_PKEY_new_raw_public_key_ex(NULL, lean_string_cstr(algorithm), NULL,
                                                   lean_sarray_cptr(key), lean_sarray_size(key));
@@ -101,9 +95,8 @@ LEAN_EXPORT lean_obj_res lc_pkey_from_raw_public_key(b_lean_obj_arg algorithm, b
   return lean_io_result_mk_ok(lc_some(wrapped));
 }
 
-LEAN_EXPORT lean_obj_res lc_pkey_from_raw_private_key(b_lean_obj_arg algorithm, b_lean_obj_arg key,
-                                                      lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_pkey_from_raw_private_key(b_lean_obj_arg algorithm,
+                                                     b_lean_obj_arg key) {
   ERR_clear_error();
   EVP_PKEY *pkey = EVP_PKEY_new_raw_private_key_ex(NULL, lean_string_cstr(algorithm), NULL,
                                                    lean_sarray_cptr(key), lean_sarray_size(key));
@@ -121,9 +114,7 @@ LEAN_EXPORT lean_obj_res lc_pkey_type_name(b_lean_obj_arg pkey) {
   return lean_mk_string(name == NULL ? "" : name);
 }
 
-LEAN_EXPORT lean_obj_res lc_pkey_generate(b_lean_obj_arg algorithm, b_lean_obj_arg params,
-                                          lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_pkey_generate(b_lean_obj_arg algorithm, b_lean_obj_arg params) {
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");
@@ -150,9 +141,7 @@ LEAN_EXPORT lean_obj_res lc_pkey_generate(b_lean_obj_arg algorithm, b_lean_obj_a
 }
 
 LEAN_EXPORT lean_obj_res lc_pkey_sign(b_lean_obj_arg pkey, b_lean_obj_arg digest,
-                                      b_lean_obj_arg message, b_lean_obj_arg params,
-                                      lean_obj_arg world) {
-  (void)world;
+                                      b_lean_obj_arg message, b_lean_obj_arg params) {
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");
@@ -188,8 +177,7 @@ LEAN_EXPORT lean_obj_res lc_pkey_sign(b_lean_obj_arg pkey, b_lean_obj_arg digest
 
 LEAN_EXPORT lean_obj_res lc_pkey_verify(b_lean_obj_arg pkey, b_lean_obj_arg digest,
                                         b_lean_obj_arg message, b_lean_obj_arg signature,
-                                        b_lean_obj_arg params, lean_obj_arg world) {
-  (void)world;
+                                        b_lean_obj_arg params) {
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");

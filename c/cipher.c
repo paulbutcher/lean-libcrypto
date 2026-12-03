@@ -8,9 +8,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 #include "shim.h"
 
-LEAN_EXPORT lean_obj_res lc_cipher_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name,
-                                         lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_cipher_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name) {
   ERR_clear_error();
   EVP_CIPHER *cipher = EVP_CIPHER_fetch(lc_libctx_of(libctx), lean_string_cstr(name), NULL);
   if (cipher == NULL) return lc_io_error("EVP_CIPHER_fetch");
@@ -58,8 +56,7 @@ LEAN_EXPORT lean_obj_res lc_cipher_block_size(b_lean_obj_arg cipher) {
   return lc_nat_of_int(EVP_CIPHER_get_block_size(lc_cipher(cipher)));
 }
 
-LEAN_EXPORT lean_obj_res lc_cipher_ctx_new(lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_cipher_ctx_new(void) {
   ERR_clear_error();
   EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
   if (ctx == NULL) return lc_io_error("EVP_CIPHER_CTX_new");
@@ -121,21 +118,17 @@ static lean_obj_res lc_cipher_ctx_init(b_lean_obj_arg ctx, b_lean_obj_arg cipher
 
 LEAN_EXPORT lean_obj_res lc_cipher_ctx_encrypt_init(b_lean_obj_arg ctx, b_lean_obj_arg cipher,
                                                     b_lean_obj_arg key, b_lean_obj_arg iv,
-                                                    b_lean_obj_arg params, lean_obj_arg world) {
-  (void)world;
+                                                    b_lean_obj_arg params) {
   return lc_cipher_ctx_init(ctx, cipher, key, iv, 1, params);
 }
 
 LEAN_EXPORT lean_obj_res lc_cipher_ctx_decrypt_init(b_lean_obj_arg ctx, b_lean_obj_arg cipher,
                                                     b_lean_obj_arg key, b_lean_obj_arg iv,
-                                                    b_lean_obj_arg params, lean_obj_arg world) {
-  (void)world;
+                                                    b_lean_obj_arg params) {
   return lc_cipher_ctx_init(ctx, cipher, key, iv, 0, params);
 }
 
-LEAN_EXPORT lean_obj_res lc_cipher_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg input,
-                                              lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_cipher_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg input) {
   ERR_clear_error();
   if (!lc_cipher_ctx_ready(ctx)) return lc_caller_error(lc_cipher_uninitialised);
   size_t size = lean_sarray_size(input);
@@ -156,9 +149,7 @@ LEAN_EXPORT lean_obj_res lc_cipher_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg
   return lean_io_result_mk_ok(out);
 }
 
-LEAN_EXPORT lean_obj_res lc_cipher_ctx_update_aad(b_lean_obj_arg ctx, b_lean_obj_arg aad,
-                                                  lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_cipher_ctx_update_aad(b_lean_obj_arg ctx, b_lean_obj_arg aad) {
   ERR_clear_error();
   if (!lc_cipher_ctx_ready(ctx)) return lc_caller_error(lc_cipher_uninitialised);
   size_t size = lean_sarray_size(aad);
@@ -169,8 +160,7 @@ LEAN_EXPORT lean_obj_res lc_cipher_ctx_update_aad(b_lean_obj_arg ctx, b_lean_obj
   return lean_io_result_mk_ok(lean_box(0));
 }
 
-LEAN_EXPORT lean_obj_res lc_cipher_ctx_encrypt_final(b_lean_obj_arg ctx, lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_cipher_ctx_encrypt_final(b_lean_obj_arg ctx) {
   ERR_clear_error();
   if (!lc_cipher_ctx_ready(ctx)) return lc_caller_error(lc_cipher_uninitialised);
   size_t capacity = (size_t)EVP_CIPHER_CTX_get_block_size(lc_cipher_ctx(ctx));
@@ -184,8 +174,7 @@ LEAN_EXPORT lean_obj_res lc_cipher_ctx_encrypt_final(b_lean_obj_arg ctx, lean_ob
   return lean_io_result_mk_ok(out);
 }
 
-LEAN_EXPORT lean_obj_res lc_cipher_ctx_decrypt_final(b_lean_obj_arg ctx, lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_cipher_ctx_decrypt_final(b_lean_obj_arg ctx) {
   ERR_clear_error();
   if (!lc_cipher_ctx_ready(ctx)) return lc_caller_error(lc_cipher_uninitialised);
   size_t capacity = (size_t)EVP_CIPHER_CTX_get_block_size(lc_cipher_ctx(ctx));
@@ -205,9 +194,7 @@ LEAN_EXPORT lean_obj_res lc_cipher_ctx_decrypt_final(b_lean_obj_arg ctx, lean_ob
   return lean_io_result_mk_ok(wrapper);
 }
 
-LEAN_EXPORT lean_obj_res lc_cipher_ctx_set_params(b_lean_obj_arg ctx, b_lean_obj_arg params,
-                                                  lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_cipher_ctx_set_params(b_lean_obj_arg ctx, b_lean_obj_arg params) {
   ERR_clear_error();
   if (!lc_cipher_ctx_ready(ctx)) return lc_caller_error(lc_cipher_uninitialised);
   lc_params built;
@@ -219,8 +206,7 @@ LEAN_EXPORT lean_obj_res lc_cipher_ctx_set_params(b_lean_obj_arg ctx, b_lean_obj
 }
 
 LEAN_EXPORT lean_obj_res lc_cipher_ctx_get_octets(b_lean_obj_arg ctx, b_lean_obj_arg key,
-                                                  size_t wanted, lean_obj_arg world) {
-  (void)world;
+                                                  size_t wanted) {
   ERR_clear_error();
   if (!lc_cipher_ctx_ready(ctx)) return lc_caller_error(lc_cipher_uninitialised);
   lean_obj_res out = lean_alloc_sarray(1, wanted, wanted);

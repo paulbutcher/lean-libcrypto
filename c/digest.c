@@ -11,9 +11,7 @@ static const EVP_MD *lc_md(b_lean_obj_arg md) { return (const EVP_MD *)lc_handle
 
 static EVP_MD_CTX *lc_md_ctx(b_lean_obj_arg ctx) { return (EVP_MD_CTX *)lc_handle(ctx); }
 
-LEAN_EXPORT lean_obj_res lc_md_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name,
-                                     lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_md_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name) {
   ERR_clear_error();
   EVP_MD *md = EVP_MD_fetch(lc_libctx_of(libctx), lean_string_cstr(name), NULL);
   if (md == NULL) return lc_io_error("EVP_MD_fetch");
@@ -42,16 +40,14 @@ static void lc_md_collect(EVP_MD *md, void *acc) {
   *names = lean_array_push(*names, lean_mk_string(name));
 }
 
-LEAN_EXPORT lean_obj_res lc_md_enumerate(b_lean_obj_arg libctx, lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_md_enumerate(b_lean_obj_arg libctx) {
   ERR_clear_error();
   lean_object *names = lean_mk_empty_array();
   EVP_MD_do_all_provided(lc_libctx_of(libctx), lc_md_collect, &names);
   return lean_io_result_mk_ok(names);
 }
 
-LEAN_EXPORT lean_obj_res lc_md_ctx_new(lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_md_ctx_new(void) {
   ERR_clear_error();
   EVP_MD_CTX *ctx = EVP_MD_CTX_new();
   if (ctx == NULL) return lc_io_error("EVP_MD_CTX_new");
@@ -64,8 +60,7 @@ LEAN_EXPORT lean_obj_res lc_md_ctx_new(lean_obj_arg world) {
 }
 
 LEAN_EXPORT lean_obj_res lc_md_ctx_init(b_lean_obj_arg ctx, b_lean_obj_arg md,
-                                        b_lean_obj_arg params, lean_obj_arg world) {
-  (void)world;
+                                        b_lean_obj_arg params) {
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");
@@ -76,9 +71,7 @@ LEAN_EXPORT lean_obj_res lc_md_ctx_init(b_lean_obj_arg ctx, b_lean_obj_arg md,
   return lean_io_result_mk_ok(lean_box(0));
 }
 
-LEAN_EXPORT lean_obj_res lc_md_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg data,
-                                          lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_md_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg data) {
   ERR_clear_error();
   if (EVP_MD_CTX_get0_md(lc_md_ctx(ctx)) == NULL)
     return lc_caller_error("this digest context has not been initialised");
@@ -87,8 +80,7 @@ LEAN_EXPORT lean_obj_res lc_md_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg dat
   return lean_io_result_mk_ok(lean_box(0));
 }
 
-LEAN_EXPORT lean_obj_res lc_md_ctx_final(b_lean_obj_arg ctx, lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_md_ctx_final(b_lean_obj_arg ctx) {
   ERR_clear_error();
   if (EVP_MD_CTX_get0_md(lc_md_ctx(ctx)) == NULL)
     return lc_caller_error("this digest context has not been initialised");
@@ -100,8 +92,7 @@ LEAN_EXPORT lean_obj_res lc_md_ctx_final(b_lean_obj_arg ctx, lean_obj_arg world)
 }
 
 LEAN_EXPORT lean_obj_res lc_md_digest(b_lean_obj_arg md, b_lean_obj_arg data,
-                                      b_lean_obj_arg params, lean_obj_arg world) {
-  (void)world;
+                                      b_lean_obj_arg params) {
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");

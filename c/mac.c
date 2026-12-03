@@ -9,9 +9,7 @@ static EVP_MAC *lc_mac(b_lean_obj_arg mac) { return (EVP_MAC *)lc_handle(mac); }
 
 static EVP_MAC_CTX *lc_mac_ctx(b_lean_obj_arg ctx) { return (EVP_MAC_CTX *)lc_handle(ctx); }
 
-LEAN_EXPORT lean_obj_res lc_mac_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name,
-                                      lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_mac_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name) {
   ERR_clear_error();
   EVP_MAC *mac = EVP_MAC_fetch(lc_libctx_of(libctx), lean_string_cstr(name), NULL);
   if (mac == NULL) return lc_io_error("EVP_MAC_fetch");
@@ -28,8 +26,7 @@ LEAN_EXPORT lean_obj_res lc_mac_name(b_lean_obj_arg mac) {
   return lean_mk_string(name == NULL ? "" : name);
 }
 
-LEAN_EXPORT lean_obj_res lc_mac_ctx_new(b_lean_obj_arg mac, lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_mac_ctx_new(b_lean_obj_arg mac) {
   ERR_clear_error();
   EVP_MAC_CTX *ctx = EVP_MAC_CTX_new(lc_mac(mac));
   if (ctx == NULL) return lc_io_error("EVP_MAC_CTX_new");
@@ -42,8 +39,7 @@ LEAN_EXPORT lean_obj_res lc_mac_ctx_new(b_lean_obj_arg mac, lean_obj_arg world) 
 }
 
 LEAN_EXPORT lean_obj_res lc_mac_ctx_init(b_lean_obj_arg ctx, b_lean_obj_arg key,
-                                         b_lean_obj_arg params, lean_obj_arg world) {
-  (void)world;
+                                         b_lean_obj_arg params) {
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");
@@ -54,17 +50,14 @@ LEAN_EXPORT lean_obj_res lc_mac_ctx_init(b_lean_obj_arg ctx, b_lean_obj_arg key,
   return lean_io_result_mk_ok(lean_box(0));
 }
 
-LEAN_EXPORT lean_obj_res lc_mac_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg data,
-                                           lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_mac_ctx_update(b_lean_obj_arg ctx, b_lean_obj_arg data) {
   ERR_clear_error();
   if (!EVP_MAC_update(lc_mac_ctx(ctx), lean_sarray_cptr(data), lean_sarray_size(data)))
     return lc_io_error("EVP_MAC_update");
   return lean_io_result_mk_ok(lean_box(0));
 }
 
-LEAN_EXPORT lean_obj_res lc_mac_ctx_final(b_lean_obj_arg ctx, lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_mac_ctx_final(b_lean_obj_arg ctx) {
   ERR_clear_error();
   size_t size = 0;
   if (!EVP_MAC_final(lc_mac_ctx(ctx), NULL, &size, 0))

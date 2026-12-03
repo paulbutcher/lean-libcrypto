@@ -5,9 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 #include "shim.h"
 
-LEAN_EXPORT lean_obj_res lc_kdf_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name,
-                                      lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_kdf_fetch(b_lean_obj_arg libctx, b_lean_obj_arg name) {
   ERR_clear_error();
   EVP_KDF *kdf = EVP_KDF_fetch(lc_libctx_of(libctx), lean_string_cstr(name), NULL);
   if (kdf == NULL) return lc_io_error("EVP_KDF_fetch");
@@ -24,9 +22,7 @@ LEAN_EXPORT lean_obj_res lc_kdf_name(b_lean_obj_arg kdf) {
   return lean_mk_string(name == NULL ? "" : name);
 }
 
-LEAN_EXPORT lean_obj_res lc_kdf_derive(b_lean_obj_arg kdf, size_t size, b_lean_obj_arg params,
-                                       lean_obj_arg world) {
-  (void)world;
+LEAN_EXPORT lean_obj_res lc_kdf_derive(b_lean_obj_arg kdf, size_t size, b_lean_obj_arg params) {
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");

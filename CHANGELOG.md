@@ -4,6 +4,7 @@
 
 - Breaking: `ParamValue.int`, `ParamValue.uint` and `PssSaltLength.bytes` take a proof that the value fits in 64 bits, which a literal supplies itself, so an out-of-range value no longer wraps silently.
 - Breaking: `Kdf.derive` and `Cipher.Ctx.getOctets` take a proof that the length is at most `maxOutputLength`, so an oversized length no longer wraps, leaks or aborts the process.
+- The shim's IO functions no longer declare the world argument Lean stopped passing, which made every call undefined behaviour in C.
 
 ## 0.3.0
 
