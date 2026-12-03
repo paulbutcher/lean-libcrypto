@@ -97,6 +97,20 @@ LEAN_EXPORT uint32_t lc_param_data_type(b_lean_obj_arg param) {
   return (uint32_t)built.data_type;
 }
 
+LEAN_EXPORT uint64_t lc_param_int64(b_lean_obj_arg param) {
+  OSSL_PARAM built;
+  lc_scratch scratch;
+  lc_param_fill(param, &built, &scratch);
+  return built.data_type == OSSL_PARAM_INTEGER ? (uint64_t)scratch.i : 0;
+}
+
+LEAN_EXPORT uint64_t lc_param_uint64(b_lean_obj_arg param) {
+  OSSL_PARAM built;
+  lc_scratch scratch;
+  lc_param_fill(param, &built, &scratch);
+  return built.data_type == OSSL_PARAM_UNSIGNED_INTEGER ? scratch.u : 0;
+}
+
 LEAN_EXPORT uint8_t lc_constant_time_eq(b_lean_obj_arg a, b_lean_obj_arg b) {
   size_t size = lean_sarray_size(a);
   if (size != lean_sarray_size(b)) return 0;

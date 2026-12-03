@@ -24,13 +24,12 @@ LEAN_EXPORT lean_obj_res lc_kdf_name(b_lean_obj_arg kdf) {
   return lean_mk_string(name == NULL ? "" : name);
 }
 
-LEAN_EXPORT lean_obj_res lc_kdf_derive(b_lean_obj_arg kdf, b_lean_obj_arg length,
-                                       b_lean_obj_arg params, lean_obj_arg world) {
+LEAN_EXPORT lean_obj_res lc_kdf_derive(b_lean_obj_arg kdf, size_t size, b_lean_obj_arg params,
+                                       lean_obj_arg world) {
   (void)world;
   ERR_clear_error();
   lc_params built;
   if (!lc_params_build(params, &built)) return lc_io_error("allocating OSSL_PARAM array");
-  size_t size = (size_t)lean_uint64_of_nat(length);
   EVP_KDF_CTX *ctx = EVP_KDF_CTX_new((EVP_KDF *)lc_handle(kdf));
   lean_obj_res out = lean_alloc_sarray(1, size, size == 0 ? 1 : size);
   const char *failed = NULL;

@@ -219,11 +219,10 @@ LEAN_EXPORT lean_obj_res lc_cipher_ctx_set_params(b_lean_obj_arg ctx, b_lean_obj
 }
 
 LEAN_EXPORT lean_obj_res lc_cipher_ctx_get_octets(b_lean_obj_arg ctx, b_lean_obj_arg key,
-                                                  b_lean_obj_arg size, lean_obj_arg world) {
+                                                  size_t wanted, lean_obj_arg world) {
   (void)world;
   ERR_clear_error();
   if (!lc_cipher_ctx_ready(ctx)) return lc_caller_error(lc_cipher_uninitialised);
-  size_t wanted = (size_t)lean_uint64_of_nat(size);
   lean_obj_res out = lean_alloc_sarray(1, wanted, wanted);
   OSSL_PARAM params[2];
   params[0] = OSSL_PARAM_construct_octet_string((char *)lean_string_cstr(key),

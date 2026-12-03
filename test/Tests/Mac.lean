@@ -56,7 +56,7 @@ private def pbkdf2Cases : Array Case :=
           #[⟨"digest", .utf8 "SHA1"⟩,
             ⟨"pass", .octets v.password.toUTF8⟩,
             ⟨"salt", .octets v.salt.toUTF8⟩,
-            ⟨"iter", .uint v.iterations⟩]
+            ⟨"iter", .uint v.iterations v.iterations_lt⟩] v.length_le
         expectEq "derived key" (Hex.toHex derived) v.expected }
 
 private def evpCases : Array Case := #[

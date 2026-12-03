@@ -91,11 +91,15 @@ check is given before `Ctx.decryptFinal`. -/
 @[extern "lc_cipher_ctx_set_params"]
 opaque Ctx.setParams (ctx : @& Ctx) (params : @& Array Param) : IO Unit
 
+@[extern "lc_cipher_ctx_get_octets"]
+private opaque Ctx.getOctetsRaw (ctx : @& Ctx) (key : @& String) (size : USize) : IO ByteArray
+
 /-- Reads back an octet-string parameter, such as the tag after encrypting.
 OpenSSL will not size the buffer, so the caller says how many bytes it wants and
 it is an error if the provider had a different number to write. -/
-@[extern "lc_cipher_ctx_get_octets"]
-opaque Ctx.getOctets (ctx : @& Ctx) (key : @& String) (size : Nat) : IO ByteArray
+def Ctx.getOctets (ctx : Ctx) (key : String) (size : Nat)
+    (_ : size ≤ maxOutputLength := by decide) : IO ByteArray :=
+  ctx.getOctetsRaw key size.toUSize
 
 end Cipher
 

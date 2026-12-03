@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import Libcrypto.Evp.Param
+
 public section
 
 /-!
@@ -83,12 +85,14 @@ structure Pbkdf2Vector where
   iterations : Nat
   length : Nat
   expected : String
+  iterations_lt : iterations < 2 ^ 64 := by decide
+  length_le : length ≤ Libcrypto.Evp.maxOutputLength := by decide
 
 def rfc6070 : Array Pbkdf2Vector := #[
-  ⟨"password", "salt", 1, 20, "0c60c80f961f0e71f3a9b524af6012062fe037a6"⟩,
-  ⟨"password", "salt", 2, 20, "ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957"⟩,
-  ⟨"password", "salt", 4096, 20, "4b007901b765489abead49d926f721d065a429c1"⟩,
-  ⟨"passwordPASSWORDpassword", "saltSALTsaltSALTsaltSALTsaltSALTsalt", 4096, 25,
-   "3d2eec4fe41c849b80c8d83662c0e44a8b291a964cf2f07038"⟩]
+  .mk "password" "salt" 1 20 "0c60c80f961f0e71f3a9b524af6012062fe037a6",
+  .mk "password" "salt" 2 20 "ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957",
+  .mk "password" "salt" 4096 20 "4b007901b765489abead49d926f721d065a429c1",
+  .mk "passwordPASSWORDpassword" "saltSALTsaltSALTsaltSALTsaltSALTsalt" 4096 25
+    "3d2eec4fe41c849b80c8d83662c0e44a8b291a964cf2f07038"]
 
 end Tests.Fixtures.Mac

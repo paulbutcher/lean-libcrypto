@@ -16,8 +16,8 @@ open Libcrypto.Evp
 /-- Which constructor a value was built with, so that the theorem below can say
 the data type determines it without reaching for a generated ordinal. -/
 def kind : ParamValue → Nat
-  | .int _ => 0
-  | .uint _ => 1
+  | .int _ _ => 0
+  | .uint _ _ => 1
   | .utf8 _ => 2
   | .octets _ => 3
 
@@ -38,6 +38,22 @@ theorem dataType_eq_iff_kind_eq (v w : ParamValue) :
     v.dataType = w.dataType ↔ kind v = kind w := by
   cases v <;> cases w <;> simp [ParamValue.dataType, kind]
 
+/-- A length that `Kdf.derive` or `Cipher.Ctx.getOctets` accepts reaches the shim
+unchanged, on every platform. Those wrappers convert with `Nat.toUSize`, which
+wraps silently, so without this a long request could allocate and fill a short
+buffer that looks like the answer.
+
+`n.toUSize.toNat` is the length the C side receives, read back as a `Nat`, and
+`h` is the bound both wrappers demand before converting. Equality says the
+conversion lost nothing. `USize.size` is at least 2^32 whatever the platform, so
+the bound is not one only a 64-bit build meets. -/
+theorem toUSize_toNat_of_le_maxOutputLength (n : Nat) (h : n ≤ maxOutputLength) :
+    n.toUSize.toNat = n := by
+  rw [USize.toNat_ofNat_of_lt']
+  have := USize.le_size
+  simp only [maxOutputLength] at h
+  omega
+
 private def samples : Array (String × ParamValue) := #[
   ("int", .int (-7)),
   ("uint", .uint 4096),
@@ -51,8 +67,24 @@ private def shimAgreesWithLean : IO Unit := do
     let param : Libcrypto.Evp.Param := { key := "test", value }
     expectEq s!"{name} data type" param.shimDataType value.dataType
 
+/-- Each range end, and either side of the point where Lean stops boxing the
+value and the shim's conversion takes its bignum path. -/
+private def integerSamples : Array ParamValue := #[
+  .int (-2 ^ 63), .int (-2 ^ 31 - 1), .int (-7), .int (2 ^ 31), .int (2 ^ 63 - 1),
+  .uint 0, .uint 4096, .uint (2 ^ 63 - 1), .uint (2 ^ 63), .uint (2 ^ 64 - 1)]
+
+private def shimKeepsIntegers : IO Unit := do
+  for value in integerSamples do
+    let param : Param := { key := "test", value }
+    match value with
+    | .int v _ => expectEq s!"int {v}" param.shimInt64.toInt v
+    | .uint v _ => expectEq s!"uint {v}" param.shimUInt64.toNat v
+    | .utf8 _ | .octets _ => pure ()
+
 def cases : Array Case := #[
   { name := "the shim tags each ParamValue as ParamValue.dataType says"
-    run := shimAgreesWithLean }]
+    run := shimAgreesWithLean },
+  { name := "the shim hands OpenSSL every in-range integer unchanged"
+    run := shimKeepsIntegers }]
 
 end Tests.Param

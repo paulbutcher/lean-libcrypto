@@ -30,11 +30,15 @@ def fetch (name : String) : IO Kdf := fetchIn none name
 @[extern "lc_kdf_name"]
 opaque name (k : @& Kdf) : String
 
+@[extern "lc_kdf_derive"]
+private opaque deriveRaw (k : @& Kdf) (length : USize) (params : @& Array Param) : IO ByteArray
+
 /-- Derives `length` bytes. Every input the KDF needs, the password, the salt,
 the digest and the iteration count among them, arrives in `params`; a KDF that
 will not produce a key of the length asked for is an error, not an answer. -/
-@[extern "lc_kdf_derive"]
-opaque derive (k : @& Kdf) (length : Nat) (params : @& Array Param) : IO ByteArray
+def derive (k : Kdf) (length : Nat) (params : Array Param)
+    (_ : length ≤ maxOutputLength := by decide) : IO ByteArray :=
+  deriveRaw k length.toUSize params
 
 end Kdf
 

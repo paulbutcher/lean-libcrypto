@@ -47,6 +47,21 @@ structure Sealed where
   ciphertext : ByteArray
   tag : ByteArray
 
+/-- Nothing in the logic bounds a `ByteArray`, so the length that memory already
+bounds has to be checked. -/
+private def ivlen (nonce : ByteArray) : IO Evp.Param :=
+  if h : nonce.size < 2 ^ 64 then pure ⟨"ivlen", .uint nonce.size h⟩
+  else throw <| .userError "the nonce is too long"
+
+/-- Every algorithm's tag can be read back through `getOctets`, so `encrypt` never
+asks for a tag length the binding would refuse.
+
+`a.tagLength` is the number of bytes `encrypt` requests, and
+`Evp.maxOutputLength` is the most `getOctets` accepts. Quantifying over `a`
+covers every constructor of `Algorithm`, so no algorithm is left unchecked. -/
+private theorem tagLength_le (a : Algorithm) : a.tagLength ≤ Evp.maxOutputLength := by
+  cases a <;> decide
+
 /-- Encrypts and authenticates. `aad` is covered by the tag but not encrypted,
 so it comes back to `decrypt` unchanged and has to be supplied there too.
 
@@ -56,12 +71,12 @@ it, so it is the caller's to get right. -/
 def encrypt (a : Algorithm) (key nonce aad plaintext : ByteArray) : IO Sealed := do
   let cipher ← Evp.Cipher.fetch a.name
   let ctx ← Evp.Cipher.Ctx.new
-  ctx.encryptInit (some cipher) none none #[⟨"ivlen", .uint nonce.size⟩]
+  ctx.encryptInit (some cipher) none none #[← ivlen nonce]
   ctx.encryptInit none (some key) (some nonce) #[]
   ctx.updateAad aad
   let body ← ctx.update plaintext
   let rest ← ctx.encryptFinal
-  return { ciphertext := body ++ rest, tag := ← ctx.getOctets "tag" a.tagLength }
+  return { ciphertext := body ++ rest, tag := ← ctx.getOctets "tag" a.tagLength (tagLength_le a) }
 
 /-- `none` says the input does not authenticate under this key, nonce and
 additional data, whether it was altered or never sealed at all. That is an
@@ -72,7 +87,7 @@ def decrypt (a : Algorithm) (key nonce aad : ByteArray) (sealed : Sealed) :
   if sealed.tag.size ≠ a.tagLength then return none
   let cipher ← Evp.Cipher.fetch a.name
   let ctx ← Evp.Cipher.Ctx.new
-  ctx.decryptInit (some cipher) none none #[⟨"ivlen", .uint nonce.size⟩]
+  ctx.decryptInit (some cipher) none none #[← ivlen nonce]
   ctx.decryptInit none (some key) (some nonce) #[]
   ctx.updateAad aad
   let body ← ctx.update sealed.ciphertext

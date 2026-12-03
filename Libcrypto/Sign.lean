@@ -18,7 +18,7 @@ inductive PssSaltLength where
   | digest
   | max
   | auto
-  | bytes (n : Nat)
+  | bytes (n : Nat) (h : n < 2 ^ 64 := by decide)
   deriving DecidableEq, Repr, Inhabited
 
 /-- A signature scheme together with everything needed to interpret a signature
@@ -40,7 +40,7 @@ def PssSaltLength.param : PssSaltLength → Evp.Param
   | .digest => ⟨"saltlen", .utf8 "digest"⟩
   | .max => ⟨"saltlen", .utf8 "max"⟩
   | .auto => ⟨"saltlen", .utf8 "auto"⟩
-  | .bytes n => ⟨"saltlen", .uint n⟩
+  | .bytes n h => ⟨"saltlen", .uint n h⟩
 
 /-- MGF1 is given the same hash as the signature, which is what every protocol
 this library is likely to meet specifies. To differ, go through `Evp.PKey`. -/
