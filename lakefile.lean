@@ -6,7 +6,7 @@ import Lake
 open Lake DSL
 
 package «lean-libcrypto» where
-  version := v!"0.3.0"
+  version := v!"0.4.0"
   builtinLint := true
   leanOptions := #[⟨`linter.extra, true⟩, ⟨`warningAsError, true⟩]
 
