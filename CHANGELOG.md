@@ -5,6 +5,10 @@
 - Breaking: `ParamValue.int`, `ParamValue.uint` and `PssSaltLength.bytes` take a proof that the value fits in 64 bits, which a literal supplies itself, so an out-of-range value no longer wraps silently.
 - Breaking: `Kdf.derive` and `Cipher.Ctx.getOctets` take a proof that the length is at most `maxOutputLength`, so an oversized length no longer wraps, leaks or aborts the process.
 
+## 0.3.0
+
+- Breaking: move to Lean v4.36.0; consumers must use the same toolchain.
+
 ## 0.2.1
 
 - Chore: bump dependencies.
